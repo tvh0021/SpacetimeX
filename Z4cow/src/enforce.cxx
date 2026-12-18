@@ -11,12 +11,17 @@
 #include <nvtx3/nvToolsExt.h>
 #endif
 
+#include <array>
 #include <cmath>
 #include <sstream>
+#include <tuple>
 
 namespace Z4cow {
 using namespace Arith;
 using namespace Loop;
+using std::array;
+using std::ostringstream;
+using std::tuple_size_v;
 
 extern "C" void Z4cow_Enforce(CCTK_ARGUMENTS) {
   DECLARE_CCTK_ARGUMENTSX_Z4cow_Enforce;

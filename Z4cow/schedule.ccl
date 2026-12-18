@@ -23,7 +23,7 @@ STORAGE: Theta_rhs
 STORAGE: alphaG_rhs
 STORAGE: betaG_rhs
 
-if(use_subcycling_wip) {
+if(use_subcycling) {
   STORAGE: W_old
   STORAGE: gamma_tilde_old
   STORAGE: K_hat_old
@@ -143,12 +143,14 @@ SCHEDULE Z4cow_Initial2 IN Z4cow_InitialGroup AFTER Z4cow_Initial1
   WRITES: Gam_tilde(interior)
 } "Convert ADM to Z4c variables, part 2"
 
-SCHEDULE Z4cow_InitialLapse IN Z4cow_InitialGroup AFTER Z4cow_Initial2
-{
-  LANG: C
-  READS: W(interior)
-  WRITES: alphaG(interior)
-} "Set initial lapse"
+if (set_initial_lapse_to_W) {
+  SCHEDULE Z4cow_InitialLapse IN Z4cow_InitialGroup AFTER Z4cow_Initial2
+  {
+    LANG: C
+    READS: W(interior)
+    WRITES: alphaG(interior)
+  } "Set initial lapse"
+}
 
 SCHEDULE Z4cow_Enforce IN Z4cow_PostStepGroup
 {
@@ -239,7 +241,7 @@ SCHEDULE Z4cow_RHS IN Z4cow_RHSGroup
 } "Calculate Z4c RHS"
 
 if (CCTK_Equals(boundary_conditions, "NewRadX")) {
-  SCHEDULE Z4cow_Apply_NewRadX_BC IN Z4cow_RHSGroup AFTER Z4c_RHS
+  SCHEDULE Z4cow_Apply_NewRadX_BC IN Z4cow_RHSGroup AFTER Z4cow_RHS
   {
     LANG: C
     READS: W(everywhere)

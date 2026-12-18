@@ -16,6 +16,10 @@ BOOLEAN set_Theta_zero "set Theta to zero, which converts Z4c to BSSN"
 {
 } no
 
+BOOLEAN set_initial_lapse_to_W "Overwrite the initial lapse with W (pre-collapsed lapse for puncture data; lwji/dev behaviour). Set to no to keep ADMBaseX::lapse"
+{
+} yes
+
 CCTK_REAL kappa1 "kappa1" STEERABLE=always
 {
   *:* :: ""
@@ -134,4 +138,4 @@ CCTK_INT n_betaG "n power of outgoing boundary r^n fall off rate for beta"
 
 SHARES: Driver
 
-USES BOOLEAN use_subcycling_wip
+USES BOOLEAN use_subcycling

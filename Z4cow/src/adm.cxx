@@ -11,11 +11,15 @@
 #include <nvtx3/nvToolsExt.h>
 #endif
 
+#include <array>
 #include <cmath>
+#include <tuple>
 
 namespace Z4cow {
 using namespace Arith;
 using namespace Loop;
+using std::array;
+using std::tuple_size_v;
 
 template <typename T>
 CCTK_DEVICE CCTK_HOST CCTK_ATTRIBUTE_ALWAYS_INLINE inline T Power(T x, int y) {

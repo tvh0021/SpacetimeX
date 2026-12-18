@@ -20,11 +20,18 @@
 #include <nvtx3/nvToolsExt.h>
 #endif
 
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <tuple>
+#include <type_traits>
 
 namespace Z4cow {
 using namespace Arith;
 using namespace Loop;
+using std::array;
+using std::invoke_result_t;
+using std::tuple_size_v;
 
 template <typename T>
 CCTK_DEVICE CCTK_HOST CCTK_ATTRIBUTE_ALWAYS_INLINE inline T Power(T x, int y) {
@@ -35,9 +42,12 @@ extern "C" void Z4cow_RHS(CCTK_ARGUMENTS) {
   DECLARE_CCTK_ARGUMENTSX_Z4cow_RHS;
   DECLARE_CCTK_PARAMETERS;
 
+  const int min_ghosts =
+      std::max(int(deriv_order / 2), epsdiss > 0 ? int((diss_order + 1) / 2) : 0);
   for (int d = 0; d < 3; ++d)
-    if (cctk_nghostzones[d] < deriv_order / 2)
-      CCTK_VERROR("Need at least %d ghost zones", deriv_order / 2);
+    if (cctk_nghostzones[d] < min_ghosts)
+      CCTK_VERROR("Need at least %d ghost zones (deriv_order=%d, diss_order=%d, epsdiss=%g)",
+                  min_ghosts, int(deriv_order), int(diss_order), double(epsdiss));
 
   const vect<CCTK_REAL, dim> dx{
       CCTK_DELTA_SPACE(0),
@@ -103,10 +113,10 @@ extern "C" void Z4cow_RHS(CCTK_ARGUMENTS) {
 
   const auto make_gf = [&]() { return GF3D5<CCTK_REAL>(tmps(itmp++)); };
   const auto make_vec = [&](const auto &f) {
-    return vec<result_of_t<decltype(f)()>, 3>([&](int) { return f(); });
+    return vec<invoke_result_t<decltype(f)>, 3>([&](int) { return f(); });
   };
   const auto make_mat = [&](const auto &f) {
-    return smat<result_of_t<decltype(f)()>, 3>([&](int, int) { return f(); });
+    return smat<invoke_result_t<decltype(f)>, 3>([&](int, int) { return f(); });
   };
   const auto make_vec_gf = [&]() { return make_vec(make_gf); };
   const auto make_mat_gf = [&]() { return make_mat(make_gf); };
@@ -250,21 +260,23 @@ extern "C" void Z4cow_RHS(CCTK_ARGUMENTS) {
     }
   };
 
-  apply_diss(gf_W, gf_dtW);
-  for (int a = 0; a < 3; ++a)
-    for (int b = a; b < 3; ++b)
-      apply_diss(gf_gamt(a, b), gf_dtgamt(a, b));
-  apply_diss(gf_exKh, gf_dtexKh);
-  for (int a = 0; a < 3; ++a)
-    for (int b = a; b < 3; ++b)
-      apply_diss(gf_exAt(a, b), gf_dtexAt(a, b));
-  for (int a = 0; a < 3; ++a)
-    apply_diss(gf_trGt(a), gf_dttrGt(a));
-  if (!set_Theta_zero)
-    apply_diss(gf_Theta, gf_dtTheta);
-  apply_diss(gf_alpha, gf_dtalpha);
-  for (int a = 0; a < 3; ++a)
-    apply_diss(gf_beta(a), gf_dtbeta(a));
+  if (epsdiss > 0) {
+    apply_diss(gf_W, gf_dtW);
+    for (int a = 0; a < 3; ++a)
+      for (int b = a; b < 3; ++b)
+        apply_diss(gf_gamt(a, b), gf_dtgamt(a, b));
+    apply_diss(gf_exKh, gf_dtexKh);
+    for (int a = 0; a < 3; ++a)
+      for (int b = a; b < 3; ++b)
+        apply_diss(gf_exAt(a, b), gf_dtexAt(a, b));
+    for (int a = 0; a < 3; ++a)
+      apply_diss(gf_trGt(a), gf_dttrGt(a));
+    if (!set_Theta_zero)
+      apply_diss(gf_Theta, gf_dtTheta);
+    apply_diss(gf_alpha, gf_dtalpha);
+    for (int a = 0; a < 3; ++a)
+      apply_diss(gf_beta(a), gf_dtbeta(a));
+  }
 }
 
 } // namespace Z4cow

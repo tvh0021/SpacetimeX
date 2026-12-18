@@ -4,9 +4,14 @@
 #include <cctk.h>
 #include <cctk_Arguments.h>
 
+#include <array>
+#include <tuple>
+
 namespace Z4cow {
 using namespace Arith;
 using namespace Loop;
+using std::array;
+using std::tuple_size_v;
 
 extern "C" void Z4cow_InitialLapse(CCTK_ARGUMENTS) {
   DECLARE_CCTK_ARGUMENTSX_Z4cow_InitialLapse;

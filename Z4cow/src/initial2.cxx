@@ -4,14 +4,20 @@
 
 #include <cctk.h>
 #include <cctk_Arguments.h>
+#include <cctk_Parameters.h>
 
 #ifdef __CUDACC__
 #include <nvtx3/nvToolsExt.h>
 #endif
 
+#include <array>
+#include <tuple>
+
 namespace Z4cow {
 using namespace Arith;
 using namespace Loop;
+using std::array;
+using std::tuple_size_v;
 
 // Gammal_abc
 template <typename T, int D>

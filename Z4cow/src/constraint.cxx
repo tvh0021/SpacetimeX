@@ -18,11 +18,18 @@
 #include <nvtx3/nvToolsExt.h>
 #endif
 
+#include <algorithm>
+#include <array>
 #include <cmath>
+#include <tuple>
+#include <type_traits>
 
 namespace Z4cow {
 using namespace Arith;
 using namespace Loop;
+using std::array;
+using std::invoke_result_t;
+using std::tuple_size_v;
 
 template <typename T>
 CCTK_DEVICE CCTK_HOST CCTK_ATTRIBUTE_ALWAYS_INLINE inline T Power(T x, int y) {
@@ -96,10 +103,10 @@ extern "C" void Z4cow_Constraints(CCTK_ARGUMENTS) {
 
   const auto make_gf = [&]() { return GF3D5<CCTK_REAL>(tmps(itmp++)); };
   const auto make_vec = [&](const auto &f) {
-    return vec<result_of_t<decltype(f)()>, 3>([&](int) { return f(); });
+    return vec<invoke_result_t<decltype(f)>, 3>([&](int) { return f(); });
   };
   const auto make_mat = [&](const auto &f) {
-    return smat<result_of_t<decltype(f)()>, 3>([&](int, int) { return f(); });
+    return smat<invoke_result_t<decltype(f)>, 3>([&](int, int) { return f(); });
   };
   const auto make_vec_gf = [&]() { return make_vec(make_gf); };
   const auto make_mat_gf = [&]() { return make_mat(make_gf); };
