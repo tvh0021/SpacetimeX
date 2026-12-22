@@ -172,6 +172,10 @@ if (calc_ADM_vars) {
 }
 
 if (calc_ADMRHS_vars) {
+  STORAGE: ADMBaseX::dtcurv
+  STORAGE: ADMBaseX::dt2lapse
+  STORAGE: ADMBaseX::dt2shift
+
   SCHEDULE Z4c_ADM2 IN Z4c_PostStepGroup2
   {
     LANG: C
