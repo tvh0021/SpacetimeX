@@ -4,10 +4,6 @@ if (CCTK_Equals(initial_data, "twopunctures"))
 {
   STORAGE: energy, angular_momentum, puncture_adm_mass, bare_mass
 
-  if (keep_u_around) {
-    STORAGE: puncture_u
-  }
-
   SCHEDULE TwoPuncturesX_ParamCheck AT paramcheck
   {
     LANG: C
@@ -17,18 +13,34 @@ if (CCTK_Equals(initial_data, "twopunctures"))
   {
   } "TwoPuncturesX initial data group"
 
-  SCHEDULE TwoPuncturesX_TwoPunctures IN TwoPuncturesX_Group
-  {
-    LANG: C
+  # Storage is set up once, at startup: a STORAGE statement inside a SCHEDULE
+  # block has no effect. puncture_u exists only if it is to be kept.
+  if (keep_u_around) {
     STORAGE: puncture_u
-    # TODO: these WRITES are conditional on parameters
-    READS: CoordinatesX::vertex_coords(everywhere)
-    WRITES: ADMBaseX::metric(everywhere)
-    WRITES: ADMBaseX::curv(everywhere)
-    WRITES: ADMBaseX::lapse(everywhere)
-    WRITES: puncture_u(everywhere)
-    WRITES: mp, mm, mp_adm, mm_adm, E, J1, J2, J3
-  } "Create puncture black hole initial data"
+
+    SCHEDULE TwoPuncturesX_TwoPunctures IN TwoPuncturesX_Group
+    {
+      LANG: C
+      # TODO: these WRITES are conditional on parameters
+      READS: CoordinatesX::vertex_coords(everywhere)
+      WRITES: ADMBaseX::metric(everywhere)
+      WRITES: ADMBaseX::curv(everywhere)
+      WRITES: ADMBaseX::lapse(everywhere)
+      WRITES: puncture_u(everywhere)
+      WRITES: mp, mm, mp_adm, mm_adm, E, J1, J2, J3
+    } "Create puncture black hole initial data"
+  } else {
+    SCHEDULE TwoPuncturesX_TwoPunctures IN TwoPuncturesX_Group
+    {
+      LANG: C
+      # TODO: these WRITES are conditional on parameters
+      READS: CoordinatesX::vertex_coords(everywhere)
+      WRITES: ADMBaseX::metric(everywhere)
+      WRITES: ADMBaseX::curv(everywhere)
+      WRITES: ADMBaseX::lapse(everywhere)
+      WRITES: mp, mm, mp_adm, mm_adm, E, J1, J2, J3
+    } "Create puncture black hole initial data"
+  }
 
   SCHEDULE TwoPuncturesX_Metadata IN TwoPuncturesX_Group AFTER TwoPuncturesX
   {
