@@ -571,7 +571,8 @@ void TwoPuncturesX_TwoPunctures(CCTK_ARGUMENTS) {
 
     } /* if brownsville_lapse */
 
-    puncture_u[ind] = U;
+    if (keep_u_around)
+      puncture_u[ind] = U;
 
     gxx[ind] = pow(psi1 / static_psi, 4);
     gxy[ind] = 0;
